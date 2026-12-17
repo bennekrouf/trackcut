@@ -613,3 +613,27 @@ button.pro-upsell:hover { background: var(--accent); color: var(--bg); }
 /* Header controls: one height, borders included, whatever their padding or font. */
 .head-actions button, .file-name > .primary { height: 30px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; justify-content: center; }
 
+
+/* The empty editor: an invitation to bring in a recording. */
+.welcome { max-width: 680px; margin: 0 auto; padding: 56px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+.welcome h1 { margin: 0; font-size: 22px; font-weight: 650; color: var(--text); letter-spacing: -0.01em; }
+.welcome-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.5; }
+.welcome-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 6px; }
+.welcome-cta { display: flex; align-items: center; gap: 12px; padding: 14px; text-align: left; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--text); }
+.welcome-cta:first-child { border-color: var(--accent); }
+.welcome-cta:hover:not(:disabled) { background: var(--panel-2); border-color: var(--accent); }
+.welcome-cta:disabled { opacity: 0.5; cursor: default; }
+.welcome-cta-icon { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+  font-size: 18px; background: var(--panel-2); color: var(--accent); }
+.welcome-cta:first-child .welcome-cta-icon { background: var(--accent); color: var(--on-accent); }
+.welcome-cta-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.welcome-cta-text strong { font-size: 13px; font-weight: 600; }
+.welcome-cta-text small { font-size: 11px; color: var(--dim); }
+.welcome-steps { list-style: none; margin: 14px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.welcome-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.welcome-step-n { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 600; border: 1px solid var(--line); color: var(--dim); }
+.welcome-steps strong { font-size: 13px; font-weight: 600; color: var(--text); }
+.welcome-steps p { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--dim); }
