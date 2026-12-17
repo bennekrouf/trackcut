@@ -222,6 +222,89 @@ fn open_folder(app: state::App) {
     });
 }
 
+/// What the empty editor shows: an invitation to bring in a recording, with the three steps
+/// from a long recording to its tracks, and the actions that start them.
+#[component]
+fn Welcome() -> Element {
+    let app = use_context::<state::App>();
+    let has_files = !app.recordings.read().is_empty();
+    let downloading = app.download.read().is_some();
+    let (title, lead) = if has_files {
+        ("Pick a recording to start cutting", "Choose one in the list on the left, or bring in another one.")
+    } else {
+        (
+            "Turn a long recording into clean tracks",
+            "A DJ set, a live show, a podcast, a YouTube mix: TrackCut finds the silences, \
+             you name the tracks, and each one is exported as its own file.",
+        )
+    };
+    rsx! {
+        div { class: "welcome",
+            h1 { "{title}" }
+            p { class: "welcome-lead", "{lead}" }
+            div { class: "welcome-actions",
+                button {
+                    class: "welcome-cta",
+                    disabled: downloading,
+                    title: "Paste a YouTube (or other video site) link and download its audio (⌘U)",
+                    onclick: move |_| app.ask_url(),
+                    span { class: "welcome-cta-icon", "⤓" }
+                    span { class: "welcome-cta-text",
+                        strong { "Paste a link" }
+                        small { "YouTube, SoundCloud, Mixcloud… ⌘U" }
+                    }
+                }
+                button {
+                    class: "welcome-cta",
+                    title: "Open an MP3, WAV or video file (⌘O)",
+                    onclick: move |_| {
+                        let mut picking = app.picking;
+                        picking.set(true);
+                    },
+                    span { class: "welcome-cta-icon", "♪" }
+                    span { class: "welcome-cta-text",
+                        strong { "Open a file" }
+                        small { "MP3, WAV, M4A, FLAC, MP4, MOV ⌘O" }
+                    }
+                }
+                button {
+                    class: "welcome-cta",
+                    title: "Open a whole folder of recordings (⌘⇧O)",
+                    onclick: move |_| open_folder(app),
+                    span { class: "welcome-cta-icon", "▤" }
+                    span { class: "welcome-cta-text",
+                        strong { "Open a folder" }
+                        small { "Every recording in it, listed on the left ⌘⇧O" }
+                    }
+                }
+            }
+            ol { class: "welcome-steps",
+                li {
+                    span { class: "welcome-step-n", "1" }
+                    div {
+                        strong { "Bring it in" }
+                        p { "Paste a link to download it, or open a file from your disk." }
+                    }
+                }
+                li {
+                    span { class: "welcome-step-n", "2" }
+                    div {
+                        strong { "Check the splits" }
+                        p { "Splits are suggested at the silences. Listen, move or drop them in seconds." }
+                    }
+                }
+                li {
+                    span { class: "welcome-step-n", "3" }
+                    div {
+                        strong { "Paste the tracklist, export" }
+                        p { "Copy-paste the tracklist to name every track, then export one file per track." }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Identity-compared handle so waveform components only re-render when the scan changes.
 #[derive(Clone)]
 struct ScanRef(Arc<Scan>);
@@ -238,7 +321,7 @@ fn Editor() -> Element {
     let recordings = app.recordings.read();
     let Some(i) = (app.selected)() else {
         return rsx! {
-            div { class: "empty", "No recording selected." }
+            Welcome {}
             ErrorBanner {}
         };
     };
