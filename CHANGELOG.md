@@ -15,6 +15,14 @@ Each heading is dated on the day its tag was pushed. Releases that carried only
 build or packaging work say so rather than being hidden: the version numbers a
 user sees in the update prompt should all be accounted for.
 
+## [Unreleased]
+
+### Added
+
+- A welcome screen now appears when no recording is selected, with three steps
+  to guide you from importing a recording to exporting tracks, and quick actions
+  to paste a link, open a file, or open a folder.
+
 ## [0.1.74] - 2026-12-14
 
 ### Changed
