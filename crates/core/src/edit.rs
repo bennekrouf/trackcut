@@ -362,6 +362,44 @@ impl RecordingEdit {
         }
     }
 
+    /// Keep only what comes before `at` (or after it): split there, and leave out every track on
+    /// the other side. The part next to `at` on the kept side is brought back if it was left
+    /// out; other tracks left out on that side stay out. Returns the split's index.
+    pub fn keep_side(&mut self, at: u64, before: bool) -> usize {
+        let i = match self.splits.binary_search_by_key(&at, |s| s.at) {
+            Ok(i) => {
+                self.confirm(i);
+                i
+            }
+            Err(i) => {
+                let mut split = Split::confirmed(at);
+                if !before {
+                    // Trimming a track's start: its title belongs to what's kept.
+                    if let Some(m) = self.track_meta_mut(i) {
+                        split.track.title = std::mem::take(&mut m.title);
+                    }
+                }
+                self.insert(split)
+            }
+        };
+        // Track i ends at split i, track i + 1 starts there.
+        let (kept, left_out) = if before { (i, i + 1..self.splits.len() + 1) } else { (i + 1, 0..i + 1) };
+        for k in left_out {
+            if let Some(m) = self.track_meta_mut(k) {
+                m.drop = true;
+            }
+        }
+        if let Some(m) = self.track_meta_mut(kept) {
+            m.drop = false;
+        }
+        i
+    }
+
+    /// Whether every track was left out by hand, so an export would write nothing.
+    pub fn all_left_out(&self) -> bool {
+        self.head.drop && self.splits.iter().all(|s| s.track.drop)
+    }
+
     pub fn snapshot(&self) -> Snapshot {
         Snapshot { head: self.head.clone(), splits: self.splits.clone(), silences: self.silences.clone() }
     }
@@ -614,6 +652,52 @@ mod tests {
         e.head.title = "x".into();
         assert_eq!(h.undo(&mut e), Some(None));
         assert_eq!(e.head.title, "");
+    }
+
+    fn kept(e: &RecordingEdit, total: u64) -> Vec<(u64, u64)> {
+        e.tracks(total).iter().filter(|t| t.exported()).map(|t| (t.start, t.end)).collect()
+    }
+
+    #[test]
+    fn keep_before_leaves_out_the_rest() {
+        let mut e = RecordingEdit::default();
+        e.head.drop = true; // X with no split: everything was cut
+        assert!(e.all_left_out());
+        assert_eq!(e.keep_side(40, true), 0);
+        assert_eq!(kept(&e, 100), [(0, 40)]);
+        assert_eq!(e.counts(), (1, 0));
+        // Later, then earlier: the last choice wins.
+        e.keep_side(60, true);
+        assert_eq!(kept(&e, 100), [(0, 40), (40, 60)]);
+        e.keep_side(30, true);
+        assert_eq!(kept(&e, 100), [(0, 30)]);
+        assert!(!e.all_left_out());
+    }
+
+    #[test]
+    fn keep_after_then_before_trims_both_ends() {
+        let mut e = RecordingEdit::default();
+        e.head.title = "Song".into();
+        e.keep_side(10, false);
+        e.keep_side(90, true);
+        assert_eq!(kept(&e, 100), [(10, 90)]);
+        assert_eq!(e.names(100)[1].as_deref(), Some("Song"), "the title goes with what's kept");
+    }
+
+    #[test]
+    fn keep_side_respects_existing_splits() {
+        let mut e = RecordingEdit::default();
+        for at in [20, 40, 60] {
+            e.insert(sugg(at));
+        }
+        e.head.drop = true; // talk, before the part that's kept
+        e.track_meta_mut(2).unwrap().title = "Encore".into();
+        // Exactly on a split: no new one, and the title there survives.
+        assert_eq!(e.keep_side(40, true), 1);
+        assert_eq!(e.splits.len(), 3);
+        assert_eq!(e.splits[1].state, SplitState::Confirmed);
+        assert_eq!(e.splits[1].track.title, "Encore");
+        assert_eq!(kept(&e, 100), [(20, 40)]);
     }
 
     /// Replays a review session the way the keyboard drives it.

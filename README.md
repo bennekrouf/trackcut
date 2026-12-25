@@ -165,6 +165,9 @@ The *current part* is highlighted in blue on the waveform ("Track N · X to cut"
 **M** it's the part that mark closes, so **M** at 3:00, **M** at 4:00, **X** cuts 3:00–4:00.
 Otherwise it's the one after the selected split, or the one under the playhead. Cut parts are
 red and labelled "✂ cut"; X on one brings it back.
+To keep only one side of the playhead, use **⇤ Keep before** or **Keep after ⇥** next to
+Preview cuts: a split is added there and everything on the other side is cut. Using both trims
+the start and the end.
 **Paste tracklist…** takes one title per line (numbering, timestamps and durations are
 stripped) and gives them to the kept tracks in order.
 

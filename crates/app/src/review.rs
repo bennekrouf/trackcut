@@ -225,6 +225,20 @@ impl App {
         }
     }
 
+    /// Keep only what comes before the playhead (or after it) and leave out the rest.
+    pub fn keep_side(mut self, before: bool) {
+        let Some(scan) = self.current_scan() else { return };
+        let pos = *self.pos.peek();
+        if pos == 0 || pos >= scan.info.total_samples {
+            return;
+        }
+        if let Some(i) = self.change(|e| e.keep_side(pos, before)) {
+            // Selected, so , and . fine-tune where the cut falls.
+            self.cur_split.set(Some(i));
+            self.closed_track.set(None);
+        }
+    }
+
     pub fn undo(self) {
         if !self.undo_apply() {
             self.apply_history(true);
@@ -320,13 +334,21 @@ impl App {
     }
 
     /// X: leave a track out of the export (or bring it back).
-    pub fn toggle_drop(self, track: Option<usize>) {
+    pub fn toggle_drop(mut self, track: Option<usize>) {
         let Some(k) = track.or_else(|| self.current_track()) else { return };
-        self.change(|e| {
+        let nothing_left = self.change(|e| {
             if let Some(m) = e.track_meta_mut(k) {
                 m.drop = !m.drop;
             }
+            e.all_left_out()
         });
+        if nothing_left == Some(true) {
+            self.error.set(Some(
+                "The whole recording is now cut: nothing is left to export. ⌘Z undoes it. To cut only one side \
+                 of the playhead, use “Keep before” or “Keep after”."
+                    .into(),
+            ));
+        }
     }
 
     /// G: cut the silence at the selected split (or under the playhead) from the export, or keep it.

@@ -15,6 +15,21 @@ Each heading is dated on the day its tag was pushed. Releases that carried only
 build or packaging work say so rather than being hidden: the version numbers a
 user sees in the update prompt should all be accounted for.
 
+## [Unreleased]
+
+### Added
+
+- **Keep before** and **Keep after** buttons, next to Preview cuts: move the
+  playhead to 40:00, click **Keep before**, and everything past it is cut. Use
+  both to trim the start and the end. ⌘Z undoes it, and the original file is
+  never changed.
+
+### Changed
+
+- Cutting the last part that was still kept, such as pressing **X** on a
+  recording with no split, now says that nothing is left to export and how to
+  undo it.
+
 ## [0.1.75] - 2026-12-18
 
 ### Added
