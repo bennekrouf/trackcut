@@ -292,7 +292,7 @@ button.primary { border-color: var(--accent); color: var(--accent); }
 .ruler { position: relative; height: 18px; color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
 .tick { position: absolute; bottom: 2px; padding-left: 4px; border-left: 1px solid var(--line); white-space: nowrap; }
 
-.transport { display: flex; align-items: center; gap: 10px; }
+.transport { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .transport .play { width: 44px; font-size: 14px; }
 .time { font-size: 18px; font-variant-numeric: tabular-nums; }
 .time.dim { color: var(--dim); font-size: 14px; }
@@ -453,6 +453,7 @@ kbd {
 .silence.kept { background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 
 /* Preview-cuts toggle in the transport */
+.transport button, .transport .time { white-space: nowrap; }
 .preview.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* Export bar */

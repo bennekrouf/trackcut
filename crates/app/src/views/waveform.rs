@@ -235,6 +235,7 @@ pub(super) fn Transport(scan: ScanRef) -> Element {
     let playing = (app.playing)();
     let preview = (app.preview)();
     let span = (app.view)().span_secs;
+    let at_edge = (app.pos)() == 0 || (app.pos)() >= scan.0.info.total_samples;
     rsx! {
         div { class: "transport",
             button {
@@ -249,6 +250,20 @@ pub(super) fn Transport(scan: ScanRef) -> Element {
                 title: "Play only what the export keeps: skip cut silence and left-out tracks (P)",
                 onclick: move |_| app.toggle_preview(),
                 if preview { "✂ Preview cuts: on" } else { "✂ Preview cuts" }
+            }
+            button {
+                class: "keep-side",
+                disabled: at_edge,
+                title: "Keep everything before the playhead and cut the rest. Nothing is written until you export or apply the cuts; ⌘Z undoes it",
+                onclick: move |_| app.keep_side(true),
+                "⇤ Keep before"
+            }
+            button {
+                class: "keep-side",
+                disabled: at_edge,
+                title: "Keep everything after the playhead and cut what comes before. Nothing is written until you export or apply the cuts; ⌘Z undoes it",
+                onclick: move |_| app.keep_side(false),
+                "Keep after ⇥"
             }
             AbStatus {}
             span { class: "spacer" }
